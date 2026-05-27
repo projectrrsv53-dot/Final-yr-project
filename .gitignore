@@ -1,10 +1,20 @@
-*.iml
-.gradle
-/local.properties
-/.idea
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# Flutter/Dart
+.dart_tool/
+.packages
+.pub/
+build/
+
+# Android
+.gradle/
 local.properties
+.idea/
+*.iml
+
+# iOS
+Pods/
+.symlinks/
+Flutter/Flutter.framework
+Flutter/Flutter.podspec
+
+# Misc
+.DS_Store
