@@ -11,6 +11,11 @@ import '../../widgets/common/status_badge.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/analysis_provider.dart';
 import '../../models/dummy_data.dart';
+import '../../widgets/dashboard/dashboard_header.dart';
+import '../../widgets/dashboard/dashboard_section_title.dart';
+import '../../widgets/dashboard/dashboard_quick_action_card.dart';
+import '../../widgets/dashboard/dashboard_banner_card.dart';
+import '../../models/analysis_result.dart';
 import '../../router/app_router.dart';
 
 class PatientDashboardScreen extends ConsumerWidget {
@@ -35,7 +40,12 @@ class PatientDashboardScreen extends ConsumerWidget {
             backgroundColor: PatientColors.background,
             automaticallyImplyLeading: false,
             flexibleSpace: FlexibleSpaceBar(
-              background: _buildHeader(name, context),
+              background: DashboardHeader(
+                title: 'Hello, $name 👋',
+                subtitle: 'How are you feeling today?',
+                gradient: PatientColors.cardGradient,
+                textColor: PatientColors.textPrimary,
+              ),
             ),
             actions: [
               IconButton(
@@ -46,7 +56,7 @@ class PatientDashboardScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
-                        color: PatientColors.primary.withOpacity(0.1),
+                        color: PatientColors.primary.withValues(alpha: 0.1),
                         blurRadius: 8,
                       ),
                     ],
@@ -54,6 +64,26 @@ class PatientDashboardScreen extends ConsumerWidget {
                   child: const Icon(Icons.notifications_none_rounded, size: 22),
                 ),
                 onPressed: () {},
+              ),
+              IconButton(
+                icon: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: PatientColors.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: PatientColors.error.withValues(alpha: 0.1),
+                        blurRadius: 8,
+                      ),
+                    ],
+                  ),
+                  child: const Icon(Icons.logout_rounded, size: 22, color: PatientColors.error),
+                ),
+                onPressed: () {
+                  ref.read(authProvider.notifier).logout();
+                  context.go(AppRoutes.roleSelection);
+                },
               ),
               const SizedBox(width: 8),
             ],
@@ -63,13 +93,14 @@ class PatientDashboardScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                const SizedBox(height: 20),
 
                 // ── Mood Check Card ─────────────────
                 _buildMoodCard(),
                 const SizedBox(height: 20),
 
                 // ── Quick Action Cards ──────────────
-                Text('Analyse Now', style: AppTextStyles.headingSmall()),
+                const DashboardSectionTitle(title: 'Analyse Now'),
                 const SizedBox(height: 12),
                 _buildQuickActions(context),
                 const SizedBox(height: 24),
@@ -77,11 +108,8 @@ class PatientDashboardScreen extends ConsumerWidget {
                 // ── START AI ANALYSIS CTA ───────────
                 PrimaryButton(
                   label: '🧠  Start AI Analysis',
-
                   gradient: PatientColors.mainGradient,
-
                   height: 58,
-
                   onPressed: () => context.go(
                     '${AppRoutes.patientUpload}?type=fusion',
                   ),
@@ -92,20 +120,16 @@ class PatientDashboardScreen extends ConsumerWidget {
                 if (isFirstTime)
                   _buildFirstTimeHint()
                 else ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Emotional Trend', style: AppTextStyles.headingSmall()),
-                      TextButton(
-                        onPressed: () {},
-                        child: Text('View All', style: AppTextStyles.bodySmall(color: PatientColors.primary)),
-                      ),
-                    ],
+                  DashboardSectionTitle(
+                    title: 'Emotional Trend',
+                    actionLabel: 'View All',
+                    actionColor: PatientColors.primary,
+                    onActionPressed: () {},
                   ),
                   const SizedBox(height: 12),
                   _buildTrendChart(),
-                  const SizedBox(height: 20),
-                  Text('Recent Sessions', style: AppTextStyles.headingSmall()),
+                  const SizedBox(height: 24),
+                  const DashboardSectionTitle(title: 'Recent Sessions'),
                   const SizedBox(height: 12),
                   ...sessions.map((s) => Padding(
                     padding: const EdgeInsets.only(bottom: 12),
@@ -115,36 +139,21 @@ class PatientDashboardScreen extends ConsumerWidget {
 
                 const SizedBox(height: 20),
                 // ── Connect with Doctor ─────────────
-                _buildConnectDoctorBanner(context),
+                DashboardBannerCard(
+                  emoji: '👨‍⚕️',
+                  title: 'Connect With a Doctor',
+                  subtitle: 'Share your reports securely',
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF9B59B6), Color(0xFF7C6FCD)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  onTap: () => context.go(AppRoutes.doctorConnect),
+                ),
                 const SizedBox(height: 32),
               ]),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader(String name, BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: PatientColors.cardGradient,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(28),
-          bottomRight: Radius.circular(28),
-        ),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 56, 20, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          Text(
-            'Hello, $name 👋',
-            style: AppTextStyles.displayMedium(color: PatientColors.textPrimary),
-          ),
-          const SizedBox(height: 4),
-          Text('How are you feeling today?', style: AppTextStyles.bodyMedium()),
         ],
       ),
     );
@@ -166,17 +175,21 @@ class PatientDashboardScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: ['😢', '😕', '😐', '🙂', '😄'].map((emoji) {
-              return GestureDetector(
-                onTap: () {},
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: PatientColors.primarySurface,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Center(
-                    child: Text(emoji, style: const TextStyle(fontSize: 24)),
+              return Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {},
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: PatientColors.primarySurface,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Center(
+                      child: Text(emoji, style: const TextStyle(fontSize: 24)),
+                    ),
                   ),
                 ),
               );
@@ -191,7 +204,7 @@ class PatientDashboardScreen extends ConsumerWidget {
     return Row(
       children: [
         Expanded(
-          child: _QuickActionCard(
+          child: DashboardQuickActionCard(
             icon: '🎙️',
             label: 'Upload\nAudio',
             color: PatientColors.primary,
@@ -202,9 +215,9 @@ class PatientDashboardScreen extends ConsumerWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _QuickActionCard(
+          child: DashboardQuickActionCard(
             icon: '📝',
-            label: 'Upload\n Diary Entry',
+            label: 'Upload\nDiary',
             color: PatientColors.accent,
             onTap: () => context.go(
               '${AppRoutes.patientUpload}?type=text',
@@ -213,7 +226,7 @@ class PatientDashboardScreen extends ConsumerWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _QuickActionCard(
+          child: DashboardQuickActionCard(
             icon: '👨‍⚕️',
             label: 'Connect\nDoctor',
             color: const Color(0xFF9B59B6),
@@ -274,8 +287,8 @@ class PatientDashboardScreen extends ConsumerWidget {
                 show: true,
                 gradient: LinearGradient(
                   colors: [
-                    PatientColors.primary.withOpacity(0.15),
-                    PatientColors.accent.withOpacity(0.02),
+                    PatientColors.primary.withValues(alpha: 0.15),
+                    PatientColors.accent.withValues(alpha: 0.02),
                   ],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
@@ -314,78 +327,6 @@ class PatientDashboardScreen extends ConsumerWidget {
       ),
     );
   }
-
-  Widget _buildConnectDoctorBanner(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.go(AppRoutes.doctorConnect),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF9B59B6), Color(0xFF7C6FCD)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Row(
-          children: [
-            const Text('👨‍⚕️', style: TextStyle(fontSize: 36)),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Connect With a Doctor',
-                      style: AppTextStyles.headingSmall(color: AppColors.white)),
-                  const SizedBox(height: 4),
-                  Text('Share your reports securely',
-                      style: AppTextStyles.bodySmall(color: AppColors.white.withOpacity(0.8))),
-                ],
-              ),
-            ),
-            const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.white, size: 16),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickActionCard extends StatelessWidget {
-  final String icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _QuickActionCard({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withOpacity(0.2)),
-        ),
-        child: Column(
-          children: [
-            Text(icon, style: const TextStyle(fontSize: 28)),
-            const SizedBox(height: 8),
-            Text(label, textAlign: TextAlign.center, style: AppTextStyles.bodySmall(color: color)),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _SessionCard extends StatelessWidget {
@@ -398,42 +339,49 @@ class _SessionCard extends StatelessWidget {
     final dep = session.depression;
     final sent = session.sentiment;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: PatientColors.surface,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {},
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: PatientColors.divider),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+        child: Ink(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: PatientColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: PatientColors.divider),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                _formatDate(session.timestamp),
-                style: AppTextStyles.bodySmall(color: PatientColors.textHint),
+              Row(
+                children: [
+                  Text(
+                    _formatDate(session.timestamp),
+                    style: AppTextStyles.bodySmall(color: PatientColors.textHint),
+                  ),
+                  const Spacer(),
+                  StatusBadge(
+                    label: sent.isPositive ? '😊 Positive' : '😔 Negative',
+                    color: sent.isPositive ? PatientColors.success : PatientColors.error,
+                  ),
+                ],
               ),
-              const Spacer(),
-              StatusBadge(
-                label: sent.isPositive ? '😊 Positive' : '😔 Negative',
-                color: sent.isPositive ? PatientColors.success : PatientColors.error,
+              const SizedBox(height: 10),
+              Text(dep.safeDisplayLabel, style: AppTextStyles.bodyMedium(color: PatientColors.textPrimary)),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _InfoChip(label: 'Depression', value: dep.confidenceDisplay,
+                      color: dep.isDepressed ? PatientColors.error : PatientColors.success),
+                  const SizedBox(width: 8),
+                  _InfoChip(label: 'Sentiment', value: sent.confidenceDisplay,
+                      color: sent.isPositive ? PatientColors.success : PatientColors.warning),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Text(dep.safeDisplayLabel, style: AppTextStyles.bodyMedium(color: PatientColors.textPrimary)),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              _InfoChip(label: 'Depression', value: dep.confidenceDisplay,
-                  color: dep.isDepressed ? PatientColors.error : PatientColors.success),
-              const SizedBox(width: 8),
-              _InfoChip(label: 'Sentiment', value: sent.confidenceDisplay,
-                  color: sent.isPositive ? PatientColors.success : PatientColors.warning),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -458,7 +406,7 @@ class _InfoChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(

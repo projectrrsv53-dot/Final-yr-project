@@ -9,6 +9,10 @@ import '../../widgets/common/custom_text_field.dart';
 import '../../providers/auth_provider.dart';
 import '../../router/app_router.dart';
 import '../../utils/validators.dart';
+import 'dart:convert';
+
+import 'package:http/http.dart'
+as http;
 class AdminLoginScreen extends ConsumerStatefulWidget {
   const AdminLoginScreen({super.key});
 
@@ -29,16 +33,103 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     super.dispose();
   }
 
+  // Future<void> _handleLogin() async {
+  //   if (!_formKey.currentState!.validate()) return;
+  //   setState(() => _isLoading = true);
+  //   await Future.delayed(const Duration(milliseconds: 800));
+  //   if (mounted) {
+  //     ref.read(authProvider.notifier).loginAsAdmin(email: _emailCtrl.text.trim());
+  //     context.go(AppRoutes.adminDashboard);
+  //   }
+  // }
   Future<void> _handleLogin() async {
-    if (!_formKey.currentState!.validate()) return;
+
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 800));
-    if (mounted) {
-      ref.read(authProvider.notifier).loginAsAdmin(email: _emailCtrl.text.trim());
-      context.go(AppRoutes.adminDashboard);
+
+    try {
+
+      final response = await http.post(
+
+        Uri.parse(
+          "http://10.0.2.2:8000/login",
+        ),
+
+        headers: {
+          "Content-Type":
+          "application/json",
+        },
+
+        body: jsonEncode({
+
+          "identifier":
+          _emailCtrl.text.trim(),
+
+          "password":
+          _passwordCtrl.text.trim(),
+
+          "role":
+          "admin",
+        }),
+      );
+
+      final data =
+      jsonDecode(response.body);
+
+      if (response.statusCode == 200) {
+
+        final admin =
+        data["user"];
+
+        ref.read(authProvider.notifier)
+            .loginAsAdmin(
+
+          email:
+          admin["email"],
+        );
+
+        context.go(
+          AppRoutes.adminDashboard,
+        );
+
+      } else {
+
+        ScaffoldMessenger.of(context)
+            .showSnackBar(
+
+          SnackBar(
+            content: Text(
+              data["error"] ??
+                  "Login failed",
+            ),
+          ),
+        );
+      }
+
+    } catch (e) {
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(
+
+        SnackBar(
+          content: Text(
+            "Error: $e",
+          ),
+        ),
+      );
+
+    } finally {
+
+      if (mounted) {
+
+        setState(() =>
+        _isLoading = false);
+      }
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

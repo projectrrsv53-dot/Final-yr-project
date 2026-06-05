@@ -91,16 +91,19 @@ class VerificationPendingScreen extends ConsumerWidget {
               const SizedBox(height: 24),
 
               // Demo: simulate approval
+
               PrimaryButton(
-                label: 'Demo: Approve & Login',
+                label: 'Go to Sign In',
                 gradient: DoctorColors.mainGradient,
+                icon: Icons.login_rounded,
                 onPressed: () {
-                  ref.read(authProvider.notifier).loginAsDoctor(
-                    name: auth.userName ?? 'Doctor',
-                    email: auth.userEmail ?? '',
-                    pendingVerification: false,
+
+                  ref.read(authProvider.notifier)
+                      .logout();
+
+                  context.go(
+                    AppRoutes.doctorLogin,
                   );
-                  context.go(AppRoutes.doctorDashboard);
                 },
               ),
               const SizedBox(height: 12),

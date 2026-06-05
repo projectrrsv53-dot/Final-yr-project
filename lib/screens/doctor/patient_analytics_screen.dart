@@ -110,8 +110,55 @@ class PatientAnalyticsScreen extends StatelessWidget {
                   _PatientInfoCard(patient: patient),
                   const SizedBox(height: 20),
 
-                  // ── Analytics detail (chart + sessions) ──────
-                  AnalyticsDetail(patient: patient),
+                  // // ── Analytics detail (chart + sessions) ──────
+                  // AnalyticsDetail(patient: patient),
+                  // const SizedBox(height: 32),
+                  AnalyticsDetail(sessions: patient.sessions,),
+                  const SizedBox(height: 32),
+
+                  Text(
+                    'Session Notes',
+                    style: AppTextStyles.headingSmall(),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // ...patient.sessions.map(
+                  //
+                  //       (session) => Padding(
+                  //
+                  //     padding: const EdgeInsets.only(bottom: 16),
+                  //
+                  //     child: _SessionDoctorNoteCard(
+                  //       // patient: patient,
+                  //       session: session,
+                  //       sessionIndex:
+                  //       patient.sessions.indexOf(session),
+                  //     ),
+                  //   ),
+                  // ),
+                  ...patient.sessions.asMap().entries.map(
+
+                        (entry) {
+
+                      final index = entry.key;
+
+                      final session = entry.value;
+
+                      return Padding(
+
+                        padding: const EdgeInsets.only(bottom: 16),
+
+                        child: _SessionDoctorNoteCard(
+
+                          session: session,
+
+                          sessionIndex: index,
+                        ),
+                      );
+                    },
+                  ),
+
                   const SizedBox(height: 32),
                 ],
               ),
@@ -197,27 +244,333 @@ class _PatientInfoCard extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
+
   final IconData icon;
+
   final String label;
+
   final String value;
 
-  const _InfoRow({required this.icon, required this.label, required this.value});
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
+
     return Row(
+
       children: [
-        Icon(icon, size: 16, color: DoctorColors.textHint),
+
+        Icon(
+          icon,
+          size: 16,
+          color: DoctorColors.textHint,
+        ),
+
         const SizedBox(width: 8),
-        Text('$label: ', style: AppTextStyles.bodySmall()),
+
+        Text(
+          '$label: ',
+          style: AppTextStyles.bodySmall(),
+        ),
+
         Expanded(
+
           child: Text(
+
             value,
-            style: AppTextStyles.bodyMedium(color: DoctorColors.textPrimary),
+
+            style: AppTextStyles.bodyMedium(
+              color: DoctorColors.textPrimary,
+            ),
+
             overflow: TextOverflow.ellipsis,
           ),
         ),
       ],
+    );
+  }
+}
+class _SessionDoctorNoteCard extends StatefulWidget {
+
+  final dynamic session;
+
+  final int sessionIndex;
+
+  const _SessionDoctorNoteCard({
+
+    required this.session,
+
+    required this.sessionIndex,
+
+    super.key,
+  });
+
+  @override
+  State<_SessionDoctorNoteCard> createState() =>
+      _SessionDoctorNoteCardState();
+}
+
+class _SessionDoctorNoteCardState
+    extends State<_SessionDoctorNoteCard> {
+
+  late TextEditingController _noteController;
+
+  bool _isEditing = false;
+
+  @override
+  void initState() {
+
+    super.initState();
+
+    _noteController = TextEditingController(
+      text: _generateDummyNote(),
+    );
+  }
+
+  // String _generateDummyNote() {
+  //
+  //   final score =
+  //       // widget.session.sentimentScore ?? 0;
+  //   widget.session.score ?? 0;
+  //
+  //   if (score >= 80) {
+  //
+  //     return
+  //       "Patient showing severe emotional distress indicators. Immediate monitoring and structured therapy sessions recommended.";
+  //   }
+  //
+  //   if (score >= 60) {
+  //
+  //     return
+  //       "Patient demonstrates moderate anxiety patterns. Suggested mindfulness tracking and CBT exercises.";
+  //   }
+  //
+  //   if (score >= 40) {
+  //
+  //     return
+  //       "Emotional condition appears stable with mild stress indicators. Continue regular follow-up sessions.";
+  //   }
+  //
+  //   return
+  //     "Patient emotional trends currently stable. Encourage positive routine maintenance.";
+  // }
+  String _generateDummyNote() {
+
+    return
+      "Patient demonstrates moderate emotional fluctuation patterns. Continue mindfulness activities and regular monitoring.";
+  }
+  @override
+  void dispose() {
+
+    _noteController.dispose();
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    final session = widget.session;
+
+    // final date = session.date ?? DateTime.now();
+    // session.createdAt ?? DateTime.now();
+    final String dummyDate = "17 Jul 2025";
+
+    return Container(
+
+      padding: const EdgeInsets.all(18),
+
+      decoration: BoxDecoration(
+
+        color: DoctorColors.surface,
+
+        borderRadius: BorderRadius.circular(18),
+
+        border: Border.all(
+          color: DoctorColors.divider,
+        ),
+      ),
+
+      child: Column(
+
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+
+        children: [
+
+          // ===================================================
+          // HEADER
+          // ===================================================
+
+          Row(
+
+            children: [
+
+              Container(
+
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+
+                decoration: BoxDecoration(
+
+                  color: DoctorColors.primary
+                      .withOpacity(0.12),
+
+                  borderRadius:
+                  BorderRadius.circular(30),
+                ),
+
+                child: Text(
+
+                  "SESSION ${widget.sessionIndex + 1}",
+
+                  style:
+                  AppTextStyles.bodySmall(
+                    color: DoctorColors.primary,
+                  ).copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+
+              const Spacer(),
+
+              Text(
+
+                // "${date.day}/${date.month}/${date.year}",
+              dummyDate,
+                style:
+                AppTextStyles.bodySmall(
+                  color:
+                  DoctorColors.textHint,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 18),
+
+          // ===================================================
+          // TITLE ROW
+          // ===================================================
+
+          Row(
+
+            children: [
+
+              Icon(
+                Icons.edit_note_rounded,
+                color: DoctorColors.primary,
+                size: 20,
+              ),
+
+              const SizedBox(width: 8),
+
+              Text(
+
+                "Doctor Notes",
+
+                style:
+                AppTextStyles.bodyMedium(
+                  color:
+                  DoctorColors.textPrimary,
+                ).copyWith(
+                  fontWeight:
+                  FontWeight.w700,
+                ),
+              ),
+
+              const Spacer(),
+
+              IconButton(
+
+                onPressed: () {
+
+                  setState(() {
+
+                    _isEditing = !_isEditing;
+                  });
+                },
+
+                icon: Icon(
+
+                  _isEditing
+                      ? Icons.save_rounded
+                      : Icons.edit_rounded,
+
+                  color: DoctorColors.primary,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          // ===================================================
+          // NOTE BOX
+          // ===================================================
+
+          Container(
+
+            width: double.infinity,
+
+            padding: const EdgeInsets.all(14),
+
+            decoration: BoxDecoration(
+
+              color: DoctorColors.background,
+
+              borderRadius:
+              BorderRadius.circular(14),
+
+              border: Border.all(
+                color: DoctorColors.divider,
+              ),
+            ),
+
+            child: _isEditing
+
+                ? TextField(
+
+              controller: _noteController,
+
+              maxLines: 6,
+
+              decoration:
+              const InputDecoration(
+
+                border: InputBorder.none,
+
+                hintText:
+                "Write clinical notes...",
+              ),
+
+              style:
+              AppTextStyles.bodyMedium(
+                color:
+                DoctorColors.textPrimary,
+              ),
+            )
+
+                : Text(
+
+              _noteController.text,
+
+              style:
+              AppTextStyles.bodyMedium(
+                color:
+                DoctorColors.textPrimary,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

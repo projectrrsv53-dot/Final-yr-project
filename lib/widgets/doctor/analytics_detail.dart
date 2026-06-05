@@ -3,14 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-import '../../models/dummy_data.dart';
+//import '../../models/dummy_data.dart';
 import '../common/status_badge.dart';
+import '../../models/analysis_result.dart';
 
 class AnalyticsDetail extends StatelessWidget {
-  final PatientModel patient;
-
-  const AnalyticsDetail({super.key, required this.patient});
-
+  //final PatientModel patient;
+  final List<AnalysisResult> sessions;
+  //const AnalyticsDetail({super.key, required this.patient});
+  const AnalyticsDetail({
+    super.key,
+    required this.sessions,
+  });
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -27,7 +31,12 @@ class AnalyticsDetail extends StatelessWidget {
 
   // ── Risk Summary Banner ─────────────────────────────────────────────────
   Widget _buildRiskSummary() {
-    final riskLevel = patient.riskLevel;
+    final hasHighRisk = sessions.any(
+          (s) => s.depression.isDepressed,
+    );
+    final riskLevel = hasHighRisk
+        ? 'High Risk'
+        : 'Low Risk';
     Color riskColor;
     String riskEmoji;
     switch (riskLevel) {
@@ -47,9 +56,9 @@ class AnalyticsDetail extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: riskColor.withOpacity(0.06),
+        color: riskColor.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: riskColor.withOpacity(0.3)),
+        border: Border.all(color: riskColor.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -66,7 +75,7 @@ class AnalyticsDetail extends StatelessWidget {
                     style: AppTextStyles.headingMedium(color: DoctorColors.textPrimary)),
                 const SizedBox(height: 2),
                 Text(
-                  'Based on ${patient.sessions.length} session(s)',
+                  'Based on ${sessions.length} session(s)',
                   style: AppTextStyles.bodySmall(color: DoctorColors.textSecondary),
                 ),
               ],
@@ -80,7 +89,7 @@ class AnalyticsDetail extends StatelessWidget {
 
   // ── Trend Chart ────────────────────────────────────────────────────────
   Widget _buildTrendChart() {
-    if (patient.sessions.isEmpty) {
+    if (sessions.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
@@ -94,7 +103,7 @@ class AnalyticsDetail extends StatelessWidget {
       );
     }
 
-    final reversed = patient.sessions.reversed.toList();
+    final reversed = sessions.reversed.toList();
     final spots = reversed.asMap().entries.map((e) {
       return FlSpot(e.key.toDouble(), e.value.overallEmotionalScore);
     }).toList();
@@ -170,7 +179,7 @@ class AnalyticsDetail extends StatelessWidget {
                     isStrokeCapRound: true,
                     dotData: FlDotData(
                       show: true,
-                      getDotPainter: (spot, _, __, ___) => FlDotCirclePainter(
+                      getDotPainter: (spot, x, painter, y) => FlDotCirclePainter(
                         radius: 5,
                         color: DoctorColors.primary,
                         strokeWidth: 2,
@@ -200,14 +209,14 @@ class AnalyticsDetail extends StatelessWidget {
 
   // ── Session History List ───────────────────────────────────────────────
   Widget _buildSessionHistory() {
-    if (patient.sessions.isEmpty) return const SizedBox.shrink();
+    if (sessions.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Session History', style: AppTextStyles.headingSmall()),
         const SizedBox(height: 12),
-        ...patient.sessions.map((s) => Padding(
+        ...sessions.map((AnalysisResult s) => Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: _SessionRow(session: s),
         )),
@@ -271,7 +280,7 @@ class _SessionRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${session.overallEmotionalScore.toStringAsFixed(0)}',
+                session.overallEmotionalScore.toStringAsFixed(0),
                 style: AppTextStyles.headingSmall(color: DoctorColors.primary),
               ),
               Text(dateLabel, style: AppTextStyles.bodySmall()),

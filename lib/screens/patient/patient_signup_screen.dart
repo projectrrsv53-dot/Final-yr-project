@@ -86,7 +86,7 @@ class _PatientSignupScreenState extends ConsumerState<PatientSignupScreen> {
 
   Future<void> _fetchDoctors() async {
     try {
-      final response = await http.get(Uri.parse("http://127.0.0.1:8000/doctors"));
+      final response = await http.get(Uri.parse("http://10.0.2.2:8000/doctors"));
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         setState(() {
@@ -177,7 +177,7 @@ class _PatientSignupScreenState extends ConsumerState<PatientSignupScreen> {
       }).toList();
 
       final response = await http.post(
-        Uri.parse("http://127.0.0.1:8000/register"),
+        Uri.parse("http://10.0.2.2:8000/register"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "name": _nameCtrl.text.trim(),
@@ -196,7 +196,8 @@ class _PatientSignupScreenState extends ConsumerState<PatientSignupScreen> {
 
       final data = jsonDecode(response.body);
 
-      if (response.statusCode == 200 && (data["message"] == "User created successfully" || data["status"] == "success")) {
+      if (response.statusCode >= 200 &&
+          response.statusCode < 300) {
         ref.read(authProvider.notifier).loginAsPatient(
               name: _nameCtrl.text.trim(),
               email: _emailCtrl.text.trim(),

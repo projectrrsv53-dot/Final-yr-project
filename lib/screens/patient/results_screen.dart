@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../providers/analysis_provider.dart';
+import '../../models/analysis_result.dart';
 import '../../models/dummy_data.dart';
 import '../../router/app_router.dart';
 import '../../widgets/common/custom_button.dart';

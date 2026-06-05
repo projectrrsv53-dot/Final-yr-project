@@ -9,6 +9,11 @@ import '../../widgets/common/custom_text_field.dart';
 import '../../providers/auth_provider.dart';
 import '../../router/app_router.dart';
 import '../../utils/validators.dart';
+
+import 'dart:convert';
+
+import 'package:http/http.dart'
+as http;
 class DoctorLoginScreen extends ConsumerStatefulWidget {
   const DoctorLoginScreen({super.key});
 
@@ -29,17 +34,224 @@ class _DoctorLoginScreenState extends ConsumerState<DoctorLoginScreen> {
     super.dispose();
   }
 
+  // Future<void> _handleLogin() async {
+  //   if (!_formKey.currentState!.validate()) return;
+  //   setState(() => _isLoading = true);
+  //   // await Future.delayed(const Duration(seconds: 1));
+  //   // if (mounted) {
+  //   //   ref.read(authProvider.notifier).loginAsDoctor(
+  //   //     name: 'Dr. Anjali Sharma',
+  //   //     email: _emailCtrl.text.trim(),
+  //   //     pendingVerification: false,
+  //   //   );
+  //   final response = await AuthService.doctorLogin(
+  //     email: _emailCtrl.text.trim(),
+  //     password: _passwordCtrl.text.trim(),
+  //   );
+  //
+  //   if (response['success']) {
+  //     final doctor = response['doctor'];
+  //
+  //     ref.read(authProvider.notifier).loginAsDoctor(
+  //       name: doctor['name'],
+  //       email: doctor['email'],
+  //       pendingVerification: doctor['verificationStatus'] != 'approved',
+  //     );
+  //
+  //     if (doctor['verificationStatus'] == 'approved') {
+  //       context.go(AppRoutes.doctorDashboard);
+  //     } else {
+  //       context.go(AppRoutes.verificationPending);
+  //     }
+  //   } else {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text(response['message'])),
+  //     );
+  //   }
+  //     context.go(AppRoutes.doctorDashboard);
+  //   }
+  // }
   Future<void> _handleLogin() async {
-    if (!_formKey.currentState!.validate()) return;
+
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(seconds: 1));
-    if (mounted) {
-      ref.read(authProvider.notifier).loginAsDoctor(
-        name: 'Dr. Anjali Sharma',
-        email: _emailCtrl.text.trim(),
-        pendingVerification: false,
+
+    try {
+
+      final response = await http.post(
+
+        Uri.parse(
+          "http://10.0.2.2:8000/login",
+        ),
+
+        headers: {
+          "Content-Type":
+          "application/json",
+        },
+
+        body: jsonEncode({
+
+          "identifier":
+          _emailCtrl.text.trim(),
+
+          "password":
+          _passwordCtrl.text.trim(),
+
+          "role":
+          "doctor",
+        }),
       );
-      context.go(AppRoutes.doctorDashboard);
+
+      final data =
+      jsonDecode(response.body);
+
+      // =====================================================
+      // SUCCESS
+      // =====================================================
+
+      if (response.statusCode == 200) {
+
+        final doctor =
+        data["user"];
+
+        final verificationStatus =
+
+            doctor["verification_status"] ??
+                "pending";
+
+        ref.read(authProvider.notifier)
+            .loginAsDoctor(
+
+          name:
+          doctor["name"],
+
+          email:
+          doctor["email"],
+
+          pendingVerification:
+          verificationStatus != "approved",
+        );
+
+        // ---------------------------------------------------
+        // APPROVED
+        // ---------------------------------------------------
+
+        if (verificationStatus == "approved") {
+
+          context.go(
+            AppRoutes.doctorDashboard,
+          );
+
+          return;
+        }
+
+        // ---------------------------------------------------
+        // PENDING
+        // ---------------------------------------------------
+
+        if (verificationStatus == "pending") {
+
+          ScaffoldMessenger.of(context)
+              .showSnackBar(
+
+            const SnackBar(
+              content: Text(
+                "Your account is awaiting admin approval",
+              ),
+            ),
+          );
+
+          context.go(
+            AppRoutes.verificationPending,
+          );
+
+          return;
+        }
+
+        // ---------------------------------------------------
+        // REJECTED
+        // ---------------------------------------------------
+
+        if (verificationStatus == "rejected") {
+
+          ScaffoldMessenger.of(context)
+              .showSnackBar(
+
+            const SnackBar(
+              content: Text(
+                "Your verification request was rejected",
+              ),
+            ),
+          );
+
+          return;
+        }
+
+        // ---------------------------------------------------
+        // SUSPENDED
+        // ---------------------------------------------------
+
+      //   if (verificationStatus == "suspended") {
+      //
+      //     ScaffoldMessenger.of(context)
+      //         .showSnackBar(
+      //
+      //       const SnackBar(
+      //         content: Text(
+      //           "Your account has been suspended",
+      //         ),
+      //       ),
+      //     );
+      //
+      //     return;
+      //   }
+      //
+      }
+
+      // =====================================================
+      // FAILED LOGIN
+      // =====================================================
+
+      else {
+
+        ScaffoldMessenger.of(context)
+            .showSnackBar(
+
+          SnackBar(
+            content: Text(
+
+              data["error"] ??
+
+                  data["message"] ??
+
+                  "Login failed",
+            ),
+          ),
+        );
+      }
+
+    } catch (e) {
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(
+
+        SnackBar(
+          content: Text(
+            "Server error: $e",
+          ),
+        ),
+      );
+
+    } finally {
+
+      if (mounted) {
+
+        setState(() =>
+        _isLoading = false);
+      }
     }
   }
 

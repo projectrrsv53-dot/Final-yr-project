@@ -17,81 +17,85 @@ class PatientListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: DoctorColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: DoctorColors.divider),
-          boxShadow: [
-            BoxShadow(
-              color: DoctorColors.primary.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Avatar
-            _PatientAvatar(name: patient.name, riskLevel: patient.riskLevel),
-            const SizedBox(width: 14),
-
-            // Info
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          patient.name,
-                          style: AppTextStyles.headingSmall(color: DoctorColors.textPrimary),
-                        ),
-                      ),
-                      StatusBadge.risk(patient.riskLevel),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${patient.age} • ${patient.gender} • ${patient.sessions.length} sessions',
-                    style: AppTextStyles.bodySmall(color: DoctorColors.textSecondary),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Icon(Icons.access_time_rounded,
-                          size: 12, color: DoctorColors.textHint),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Last: ${patient.lastSessionDisplay}',
-                        style: AppTextStyles.bodySmall(color: DoctorColors.textHint),
-                      ),
-                      const Spacer(),
-                      if (patient.hasGrantedAccess)
-                        Row(
-                          children: [
-                            Icon(Icons.verified_rounded,
-                                size: 12, color: DoctorColors.success),
-                            const SizedBox(width: 3),
-                            Text(
-                              'Access granted',
-                              style: AppTextStyles.bodySmall(color: DoctorColors.success),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ],
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Ink(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: DoctorColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: DoctorColors.divider),
+            boxShadow: [
+              BoxShadow(
+                color: DoctorColors.primary.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
               ),
-            ),
-            const SizedBox(width: 8),
-            const Icon(Icons.chevron_right_rounded,
-                color: DoctorColors.textHint, size: 20),
-          ],
+            ],
+          ),
+          child: Row(
+            children: [
+              // Avatar
+              _PatientAvatar(name: patient.name, riskLevel: patient.riskLevel),
+              const SizedBox(width: 14),
+
+              // Info
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            patient.name,
+                            style: AppTextStyles.headingSmall(color: DoctorColors.textPrimary),
+                          ),
+                        ),
+                        StatusBadge.risk(patient.riskLevel),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${patient.age} • ${patient.gender} • ${patient.sessions.length} sessions',
+                      style: AppTextStyles.bodySmall(color: DoctorColors.textSecondary),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(Icons.access_time_rounded,
+                            size: 12, color: DoctorColors.textHint),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Last: ${patient.lastSessionDisplay}',
+                          style: AppTextStyles.bodySmall(color: DoctorColors.textHint),
+                        ),
+                        const Spacer(),
+                        if (patient.hasGrantedAccess)
+                          Row(
+                            children: [
+                              Icon(Icons.verified_rounded,
+                                  size: 12, color: DoctorColors.success),
+                              const SizedBox(width: 3),
+                              Text(
+                                'Access granted',
+                                style: AppTextStyles.bodySmall(color: DoctorColors.success),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.chevron_right_rounded,
+                  color: DoctorColors.textHint, size: 20),
+            ],
+          ),
         ),
       ),
     );

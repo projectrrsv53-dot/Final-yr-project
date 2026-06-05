@@ -5,7 +5,7 @@ import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/common/custom_button.dart';
-import '../../models/dummy_data.dart';
+import '../../models/onboarding_slide.dart';
 import '../../router/app_router.dart';
 
 class OnboardingScreen extends StatefulWidget {

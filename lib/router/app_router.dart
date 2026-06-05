@@ -20,8 +20,12 @@ import '../screens/doctor/doctor_login_screen.dart';
 import '../screens/doctor/doctor_dashboard_screen.dart';
 import '../screens/doctor/patient_list_screen.dart';
 import '../screens/doctor/patient_analytics_screen.dart';
-import '../screens/admin/admin_login_screen.dart';
-import '../screens/admin/admin_dashboard_screen.dart';
+import 'package:mindful/screens/admin/admin_login_screen.dart';
+import 'package:mindful/screens/admin/admin_dashboard_screen.dart';
+import 'package:mindful/screens/admin/sub_screens/patients_screen.dart';
+import 'package:mindful/screens/admin/sub_screens/reports_screen.dart';
+import 'package:mindful/screens/admin/sub_screens/settings_screen.dart';
+import 'package:mindful/screens/admin/sub_screens/verification_requests_screen.dart';
 
 // ── Route name constants ─────────────────
 class AppRoutes {
@@ -50,6 +54,10 @@ class AppRoutes {
   // Admin
   static const adminLogin = '/admin/login';
   static const adminDashboard = '/admin/dashboard';
+  static const adminPatients = '/admin/manage-patients';
+  static const adminReports = '/admin/reports';
+  static const adminSettings = '/admin/settings';
+  static const adminVerifications = '/admin/verify-doctors';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -175,6 +183,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.adminDashboard,
         name: 'adminDashboard',
         builder: (_, __) => const AdminDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminPatients,
+        name: 'adminPatients',
+        builder: (_, __) => const AdminPatientsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminReports,
+        name: 'adminReports',
+        builder: (_, __) => const AdminReportsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminSettings,
+        name: 'adminSettings',
+        builder: (_, __) => const AdminSettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminVerifications,
+        name: 'adminVerifications',
+        builder: (_, __) => const VerificationRequestsScreen(),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

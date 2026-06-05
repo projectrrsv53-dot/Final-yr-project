@@ -66,6 +66,29 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: GoogleFonts.nunito(fontSize: 16, fontWeight: FontWeight.w700),
+      ).copyWith(
+        mouseCursor: MaterialStateProperty.all(SystemMouseCursors.click),
+        overlayColor: MaterialStateProperty.resolveWith((states) {
+          if (states.contains(MaterialState.hovered)) return AppColors.white.withOpacity(0.08);
+          return null;
+        }),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: PatientColors.primary,
+        textStyle: GoogleFonts.nunito(fontSize: 14, fontWeight: FontWeight.w600),
+      ).copyWith(
+        mouseCursor: MaterialStateProperty.all(SystemMouseCursors.click),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: PatientColors.primary,
+        side: const BorderSide(color: PatientColors.divider),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ).copyWith(
+        mouseCursor: MaterialStateProperty.all(SystemMouseCursors.click),
       ),
     ),
     dividerTheme: const DividerThemeData(color: PatientColors.divider, thickness: 1),
@@ -127,6 +150,28 @@ class AppTheme {
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: DoctorColors.primary,
+        foregroundColor: AppColors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: GoogleFonts.nunito(fontSize: 16, fontWeight: FontWeight.w700),
+      ).copyWith(
+        mouseCursor: MaterialStateProperty.all(SystemMouseCursors.click),
+        overlayColor: MaterialStateProperty.resolveWith((states) {
+          if (states.contains(MaterialState.hovered)) return AppColors.white.withOpacity(0.08);
+          return null;
+        }),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: DoctorColors.primary,
+      ).copyWith(
+        mouseCursor: MaterialStateProperty.all(SystemMouseCursors.click),
+      ),
+    ),
     dividerTheme: const DividerThemeData(color: DoctorColors.divider, thickness: 1),
     cardTheme: CardThemeData(
       color: DoctorColors.surface,
@@ -178,6 +223,28 @@ class AppTheme {
         borderSide: const BorderSide(color: AdminColors.primary, width: 1.5),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AdminColors.primary,
+        foregroundColor: AppColors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: GoogleFonts.nunito(fontSize: 16, fontWeight: FontWeight.w700),
+      ).copyWith(
+        mouseCursor: MaterialStateProperty.all(SystemMouseCursors.click),
+        overlayColor: MaterialStateProperty.resolveWith((states) {
+          if (states.contains(MaterialState.hovered)) return AppColors.white.withOpacity(0.08);
+          return null;
+        }),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: AdminColors.primary,
+      ).copyWith(
+        mouseCursor: MaterialStateProperty.all(SystemMouseCursors.click),
+      ),
     ),
     dividerTheme: const DividerThemeData(color: AdminColors.divider, thickness: 1),
   );

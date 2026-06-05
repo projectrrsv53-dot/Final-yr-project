@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 
-class PrimaryButton extends StatelessWidget {
+class PrimaryButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;
   final LinearGradient? gradient;
@@ -26,51 +26,70 @@ class PrimaryButton extends StatelessWidget {
   });
 
   @override
+  State<PrimaryButton> createState() => _PrimaryButtonState();
+}
+
+class _PrimaryButtonState extends State<PrimaryButton> {
+  bool _isHovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width ?? double.infinity,
-      height: height,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: gradient,
-          color: gradient == null ? (solidColor ?? PatientColors.primary) : null,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: (solidColor ?? PatientColors.primary).withOpacity(0.35),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: ElevatedButton(
-          onPressed: isLoading ? null : onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
+    final color = widget.solidColor ?? PatientColors.primary;
+    
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedScale(
+        scale: _isHovered ? 1.02 : 1.0,
+        duration: const Duration(milliseconds: 200),
+        child: SizedBox(
+          width: widget.width ?? double.infinity,
+          height: widget.height,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: widget.gradient,
+              color: widget.gradient == null ? color : null,
               borderRadius: BorderRadius.circular(14),
-            ),
-          ),
-          child: isLoading
-              ? const SizedBox(
-            width: 22,
-            height: 22,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              valueColor: AlwaysStoppedAnimation(AppColors.white),
-            ),
-          )
-              : Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, color: AppColors.white, size: 20),
-                const SizedBox(width: 8),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withOpacity(_isHovered ? 0.45 : 0.35),
+                  blurRadius: _isHovered ? 20 : 16,
+                  offset: const Offset(0, 6),
+                ),
               ],
-              Text(label, style: AppTextStyles.labelLarge()),
-            ],
+            ),
+            child: ElevatedButton(
+              onPressed: widget.isLoading ? null : widget.onPressed,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                overlayColor: AppColors.white.withOpacity(0.1),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: widget.isLoading
+                  ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  valueColor: AlwaysStoppedAnimation(AppColors.white),
+                ),
+              )
+                  : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.icon != null) ...[
+                    Icon(widget.icon, color: AppColors.white, size: 20),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(widget.label, style: AppTextStyles.labelLarge()),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -78,7 +97,7 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
-class OutlineButton extends StatelessWidget {
+class OutlineButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;
   final Color borderColor;
@@ -95,21 +114,38 @@ class OutlineButton extends StatelessWidget {
   });
 
   @override
+  State<OutlineButton> createState() => _OutlineButtonState();
+}
+
+class _OutlineButtonState extends State<OutlineButton> {
+  bool _isHovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: height,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          side: BorderSide(color: borderColor, width: 1.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: double.infinity,
+        height: widget.height,
+        decoration: BoxDecoration(
+          color: _isHovered ? widget.borderColor.withOpacity(0.05) : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
         ),
-        child: Text(
-          label,
-          style: AppTextStyles.labelLarge(color: textColor),
+        child: OutlinedButton(
+          onPressed: widget.onPressed,
+          style: OutlinedButton.styleFrom(
+            side: BorderSide(color: widget.borderColor, width: 1.5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+          child: Text(
+            widget.label,
+            style: AppTextStyles.labelLarge(color: widget.textColor),
+          ),
         ),
       ),
     );

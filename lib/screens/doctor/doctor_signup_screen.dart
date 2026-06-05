@@ -10,6 +10,8 @@ import '../../widgets/common/custom_text_field.dart';
 import '../../providers/auth_provider.dart';
 import '../../router/app_router.dart';
 import '../../utils/validators.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 class DoctorSignupScreen extends ConsumerStatefulWidget {
   const DoctorSignupScreen({super.key});
 
@@ -28,6 +30,7 @@ class _DoctorSignupScreenState extends ConsumerState<DoctorSignupScreen> {
   final _confirmCtrl = TextEditingController();
 
   String? _selectedSpecialization;
+  int? _selectedExperience;
   bool _isLoading = false;
 
   final List<String> _specializations = [
@@ -47,20 +50,332 @@ class _DoctorSignupScreenState extends ConsumerState<DoctorSignupScreen> {
     super.dispose();
   }
 
+  // Future<void> _handleSignup() async {
+  //   if (!_formKey.currentState!.validate()) return;
+  //   setState(() => _isLoading = true);
+  //   // await Future.delayed(const Duration(seconds: 1));
+  //   // if (mounted) {
+  //   //   ref.read(authProvider.notifier).loginAsDoctor(
+  //   //     name: _nameCtrl.text.trim(),
+  //   //     email: _emailCtrl.text.trim(),
+  //   //     pendingVerification: true,
+  //   //   );
+  //   final response = await AuthService.doctorSignup(
+  //     name: _nameCtrl.text.trim(),
+  //     email: _emailCtrl.text.trim(),
+  //     phone: _phoneCtrl.text.trim(),
+  //     specialization: _selectedSpecialization!,
+  //     licenseId: _licenseCtrl.text.trim(),
+  //     hospitalName: _hospitalCtrl.text.trim(),
+  //     password: _passwordCtrl.text.trim(),
+  //   );
+  //
+  //   if (response['success']) {
+  //     context.go(AppRoutes.verificationPending);
+  //   } else {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text(response['message'])),
+  //     );
+  //   }
+  //     context.go(AppRoutes.verificationPending);
+  //   }
+  // }
+  // Future<void> _handleSignup() async {
+  //
+  //   if (!_formKey.currentState!.validate()) {
+  //     return;
+  //   }
+  //
+  //   setState(() => _isLoading = true);
+  //
+  //   try {
+  //
+  //     final response = await http.post(
+  //
+  //       Uri.parse(
+  //         "http://10.0.2.2:8000/register",
+  //       ),
+  //
+  //       headers: {
+  //         "Content-Type":
+  //         "application/json",
+  //       },
+  //
+  //       body: jsonEncode({
+  //
+  //         "role": "doctor",
+  //
+  //         "name":
+  //         _nameCtrl.text.trim(),
+  //
+  //         "email":
+  //         _emailCtrl.text.trim(),
+  //
+  //         "phone":
+  //         _phoneCtrl.text.trim(),
+  //
+  //         "specialization":
+  //         _selectedSpecialization,
+  //
+  //         "license_id":
+  //         _licenseCtrl.text.trim(),
+  //
+  //         "hospital_name":
+  //         _hospitalCtrl.text.trim(),
+  //
+  //         "password":
+  //         _passwordCtrl.text.trim(),
+  //       }),
+  //     );
+  //
+  //     final data =
+  //     jsonDecode(response.body);
+  //
+  //     if (response.statusCode == 200 &&
+  //         (data["status"] == "success" ||
+  //             data["message"] ==
+  //                 "User created successfully")) {
+  //
+  //       ref.read(authProvider.notifier)
+  //           .loginAsDoctor(
+  //
+  //         name:
+  //         _nameCtrl.text.trim(),
+  //
+  //         email:
+  //         _emailCtrl.text.trim(),
+  //
+  //         pendingVerification:
+  //         true,
+  //       );
+  //
+  //       if (mounted) {
+  //
+  //         context.go(
+  //           AppRoutes.verificationPending,
+  //         );
+  //       }
+  //
+  //     } else {
+  //
+  //       if (mounted) {
+  //
+  //         ScaffoldMessenger.of(context)
+  //             .showSnackBar(
+  //
+  //           SnackBar(
+  //             content: Text(
+  //               data["error"] ??
+  //                   "Signup failed",
+  //             ),
+  //           ),
+  //         );
+  //       }
+  //     }
+  //
+  //   } catch (e) {
+  //
+  //     if (mounted) {
+  //
+  //       ScaffoldMessenger.of(context)
+  //           .showSnackBar(
+  //
+  //         SnackBar(
+  //           content: Text(
+  //             "Server error: $e",
+  //           ),
+  //         ),
+  //       );
+  //     }
+  //
+  //   } finally {
+  //
+  //     if (mounted) {
+  //
+  //       setState(() =>
+  //       _isLoading = false);
+  //     }
+  //   }
+  // }
   Future<void> _handleSignup() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(seconds: 1));
-    if (mounted) {
-      ref.read(authProvider.notifier).loginAsDoctor(
-        name: _nameCtrl.text.trim(),
-        email: _emailCtrl.text.trim(),
-        pendingVerification: true,
+
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    if (_selectedSpecialization == null) {
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            "Please select specialization",
+          ),
+        ),
       );
-      context.go(AppRoutes.verificationPending);
+
+      return;
+    }
+
+    if (_selectedExperience == null) {
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            "Please select years of experience",
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+
+      final body = {
+
+        "role": "doctor",
+
+        "name":
+        _nameCtrl.text.trim(),
+
+        "email":
+        _emailCtrl.text.trim(),
+
+        "phone":
+        _phoneCtrl.text.trim(),
+
+        "specialization":
+        _selectedSpecialization,
+
+        "license_id":
+        _licenseCtrl.text.trim(),
+
+        "hospital_name":
+        _hospitalCtrl.text.trim(),
+
+        "years_experience":
+        _selectedExperience,
+
+        "password":
+        _passwordCtrl.text.trim(),
+      };
+
+      print("━━━━━━━━━━━━━━━━━━━━");
+      print("SIGNUP REQUEST");
+      print(body);
+
+      final response = await http.post(
+
+        Uri.parse(
+          "http://10.0.2.2:8000/register",
+        ),
+
+        headers: {
+          "Content-Type":
+          "application/json",
+        },
+
+        body: jsonEncode(body),
+      );
+
+      print("STATUS CODE:");
+      print(response.statusCode);
+
+      print("RAW RESPONSE:");
+      print(response.body);
+
+      final data =
+      jsonDecode(response.body);
+
+      if (response.statusCode == 200) {
+
+        ref.read(authProvider.notifier)
+            .loginAsDoctor(
+
+          name:
+          _nameCtrl.text.trim(),
+
+          email:
+          _emailCtrl.text.trim(),
+
+          pendingVerification:
+          true,
+        );
+
+        if (mounted) {
+
+          ScaffoldMessenger.of(context)
+              .showSnackBar(
+
+            SnackBar(
+              content: Text(
+                data["message"] ??
+                    "Doctor registered successfully",
+              ),
+            ),
+          );
+
+          context.go(
+            AppRoutes.verificationPending,
+          );
+        }
+
+      } else {
+
+        print("BACKEND ERROR:");
+        print(data);
+
+        if (mounted) {
+
+          ScaffoldMessenger.of(context)
+              .showSnackBar(
+
+            SnackBar(
+              content: Text(
+
+                data["detail"]?.toString() ??
+
+                    data["error"]?.toString() ??
+
+                    data["message"]?.toString() ??
+
+                    "Signup failed",
+              ),
+            ),
+          );
+        }
+      }
+
+    } catch (e) {
+
+      print("━━━━━━━━━━━━━━━━━━━━");
+      print("SIGNUP ERROR:");
+      print(e);
+
+      if (mounted) {
+
+        ScaffoldMessenger.of(context)
+            .showSnackBar(
+
+          SnackBar(
+            content: Text(
+              "Server error: $e",
+            ),
+          ),
+        );
+      }
+
+    } finally {
+
+      if (mounted) {
+
+        setState(() =>
+        _isLoading = false);
+      }
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -140,6 +455,55 @@ class _DoctorSignupScreenState extends ConsumerState<DoctorSignupScreen> {
                   focusColor: DoctorColors.primary,
                 ),
                 const SizedBox(height: 24),
+                DropdownButtonFormField<int>(
+
+                  value: _selectedExperience,
+
+                  decoration: InputDecoration(
+
+                    labelText: "Years of Experience",
+
+                    prefixIcon:
+                    const Icon(Icons.work_outline),
+
+                    border: OutlineInputBorder(
+                      borderRadius:
+                      BorderRadius.circular(12),
+                    ),
+                  ),
+
+                  items: List.generate(
+
+                    51,
+
+                        (index) => DropdownMenuItem(
+
+                      value: index,
+
+                      child: Text("$index Years"),
+                    ),
+                  ),
+
+                  onChanged: (value) {
+
+                    setState(() {
+
+                      _selectedExperience =
+                          value;
+                    });
+                  },
+
+                  validator: (value) {
+
+                    if (value == null) {
+
+                      return "Select experience";
+                    }
+
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
 
                 Text('Security',
                     style: AppTextStyles.labelSmall(color: DoctorColors.primary)),
