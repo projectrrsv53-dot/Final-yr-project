@@ -61,5 +61,39 @@ class AdminService {
     } catch (e) {
       rethrow;
     }
+
+  }
+  static Future<Map<String, dynamic>> getDashboardStats() async {
+    try {
+      final response = await http.get(
+        Uri.parse(ApiConfig.adminDashboardStats),
+      );
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      }
+
+      throw Exception('Failed to load dashboard stats');
+    } catch (e) {
+      rethrow;
+    }
+  }
+  static Future<Map<String, dynamic>>
+  getVerificationStats() async {
+    try {
+      final response = await http.get(
+        Uri.parse(ApiConfig.adminVerificationStats),
+      );
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      }
+
+      throw Exception(
+        'Failed to load verification stats',
+      );
+    } catch (e) {
+      rethrow;
+    }
   }
 }

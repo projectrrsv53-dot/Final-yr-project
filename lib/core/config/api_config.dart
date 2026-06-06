@@ -13,7 +13,10 @@ class ApiConfig {
   static const String adminRejectDoctor = '$baseUrl/admin/reject-doctor';
   static const String adminPatients = '$baseUrl/admin/patients';
   static const String adminReports = '$baseUrl/admin/reports';
-  
+  static const String adminDashboardStats =
+      '$baseUrl/admin/dashboard-stats';
+  static const String adminVerificationStats =
+      '$baseUrl/admin/verification-stats';
   // Analysis Endpoints
   static const String predictAudio = '$baseUrl/predict-audio';
 }

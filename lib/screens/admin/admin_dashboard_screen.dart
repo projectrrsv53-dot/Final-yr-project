@@ -26,13 +26,22 @@ class AdminDashboardScreen extends ConsumerWidget {
     final auth = ref.watch(authProvider);
     final requestsAsync = ref.watch(pendingDoctorsProvider);
     final patientsAsync = ref.watch(adminPatientsProvider);
+    final statsAsync = ref.watch(dashboardStatsProvider);
+    final verificationStatsAsync = ref.watch(verificationStatsProvider);
 
     return Scaffold(
       backgroundColor: AdminColors.background,
       body: RefreshIndicator(
         onRefresh: () async {
-          ref.read(pendingDoctorsProvider.notifier).loadPendingDoctors();
+          // ref.read(pendingDoctorsProvider.notifier).loadPendingDoctors();
+          // ref.refresh(adminPatientsProvider);
+          await ref
+              .read(pendingDoctorsProvider.notifier)
+              .loadPendingDoctors();
+
           ref.refresh(adminPatientsProvider);
+          ref.refresh(dashboardStatsProvider);
+          ref.refresh(verificationStatsProvider);
         },
         child: CustomScrollView(
           slivers: [
@@ -77,7 +86,8 @@ class AdminDashboardScreen extends ConsumerWidget {
                   const SizedBox(height: 20),
 
                   // ── System Overview (Metric Cards) ──────────────
-                  _buildMetricRow(requestsAsync, patientsAsync),
+                  // _buildMetricRow(requestsAsync, patientsAsync),
+                  _buildMetricRow(statsAsync),
                   const SizedBox(height: 24),
 
                   // ── Quick Actions ─────────────────────────────
@@ -98,7 +108,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                   // ── Verification Activity (Chart) ─────────────
                   const DashboardSectionTitle(title: 'Verification Activity'),
                   const SizedBox(height: 12),
-                  _buildVerificationChart(requestsAsync),
+                  _buildVerificationChart (verificationStatsAsync),
                   const SizedBox(height: 24),
 
                   // ── Doctor Verification Requests ──────────────
@@ -140,40 +150,85 @@ class AdminDashboardScreen extends ConsumerWidget {
     );
   }
 
+  // Widget _buildMetricRow(
+  //   AsyncValue<List<DoctorVerificationRequest>> requestsAsync,
+  //   AsyncValue<List<PatientModel>> patientsAsync,
+  // ) {
+  //   return requestsAsync.when(
+  //     loading: () => const Center(child: CircularProgressIndicator()),
+  //     error: (_, __) => const Text('Error loading metrics'),
+  //     data: (requests) {
+  //       final pending = requests.where((r) => r.status == 'pending').length;
+  //       final approved = requests.where((r) => r.status == 'approved').length;
+  //       final patients = patientsAsync.value?.length ?? 0;
+  //
+  //       return Row(
+  //         children: [
+  //           Expanded(
+  //             child: DashboardMetricCard(
+  //               label: 'Pending',
+  //               value: '$pending',
+  //               color: AdminColors.pending,
+  //             ),
+  //           ),
+  //           const SizedBox(width: 12),
+  //           Expanded(
+  //             child: DashboardMetricCard(
+  //               label: 'Approved',
+  //               value: '$approved',
+  //               color: AdminColors.approved,
+  //             ),
+  //           ),
+  //           const SizedBox(width: 12),
+  //           Expanded(
+  //             child: DashboardMetricCard(
+  //               label: 'Patients',
+  //               value: '$patients',
+  //               color: AdminColors.accent,
+  //             ),
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  // }
   Widget _buildMetricRow(
-    AsyncValue<List<DoctorVerificationRequest>> requestsAsync,
-    AsyncValue<List<PatientModel>> patientsAsync,
-  ) {
-    return requestsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, __) => const Text('Error loading metrics'),
-      data: (requests) {
-        final pending = requests.where((r) => r.status == 'pending').length;
-        final approved = requests.where((r) => r.status == 'approved').length;
-        final patients = patientsAsync.value?.length ?? 0;
+      AsyncValue<Map<String, dynamic>> statsAsync,
+      ) {
+    return statsAsync.when(
+      loading: () => const Center(
+        child: CircularProgressIndicator(),
+      ),
 
+      error: (_, __) => const Text(
+        'Error loading metrics',
+      ),
+
+      data: (stats) {
         return Row(
           children: [
             Expanded(
               child: DashboardMetricCard(
                 label: 'Pending',
-                value: '$pending',
+                value: '${stats['pending_doctors']}',
                 color: AdminColors.pending,
               ),
             ),
             const SizedBox(width: 12),
+
             Expanded(
               child: DashboardMetricCard(
                 label: 'Approved',
-                value: '$approved',
+                value: '${stats['approved_doctors']}',
                 color: AdminColors.approved,
               ),
             ),
             const SizedBox(width: 12),
+
             Expanded(
               child: DashboardMetricCard(
                 label: 'Patients',
-                value: '$patients',
+                value: '${stats['patients']}',
                 color: AdminColors.accent,
               ),
             ),
@@ -216,37 +271,240 @@ class AdminDashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildVerificationChart(AsyncValue<List<DoctorVerificationRequest>> requestsAsync) {
+  // Widget _buildVerificationChart(AsyncValue<List<DoctorVerificationRequest>> requestsAsync) {
+  //   return Container(
+  //     height: 180,
+  //     padding: const EdgeInsets.all(16),
+  //     decoration: BoxDecoration(
+  //       color: AppColors.white,
+  //       borderRadius: BorderRadius.circular(18),
+  //       border: Border.all(color: AdminColors.divider),
+  //     ),
+  //     child: requestsAsync.when(
+  //       loading: () => const Center(child: CircularProgressIndicator()),
+  //       error: (_, __) => const Center(child: Text('Chart error')),
+  //       data: (requests) {
+  //         final pending = requests.where((r) => r.status == 'pending').length.toDouble();
+  //         final approved = requests.where((r) => r.status == 'approved').length.toDouble();
+  //         final rejected = requests.where((r) => r.status == 'rejected').length.toDouble();
+  //
+  //         return BarChart(
+  //           BarChartData(
+  //             titlesData: const FlTitlesData(show: false),
+  //             borderData: FlBorderData(show: false),
+  //             gridData: const FlGridData(show: false),
+  //             barGroups: [
+  //               BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: approved, color: AdminColors.approved, width: 16)]),
+  //               BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: pending, color: AdminColors.pending, width: 16)]),
+  //               BarChartGroupData(x: 2, barRods: [BarChartRodData(toY: rejected, color: AdminColors.rejected, width: 16)]),
+  //             ],
+  //           ),
+  //         );
+  //       },
+  //     ),
+  //   );
+  // }
+  Widget _buildVerificationChart(
+      AsyncValue<Map<String, dynamic>> statsAsync,
+      ) {
     return Container(
-      height: 180,
-      padding: const EdgeInsets.all(16),
+      height: 260,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AdminColors.divider),
+        border: Border.all(
+          color: AdminColors.divider,
+        ),
       ),
-      child: requestsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(child: Text('Chart error')),
-        data: (requests) {
-          final pending = requests.where((r) => r.status == 'pending').length.toDouble();
-          final approved = requests.where((r) => r.status == 'approved').length.toDouble();
-          final rejected = requests.where((r) => r.status == 'rejected').length.toDouble();
+      child: statsAsync.when(
+        loading: () => const Center(
+          child: CircularProgressIndicator(),
+        ),
 
-          return BarChart(
-            BarChartData(
-              titlesData: const FlTitlesData(show: false),
-              borderData: FlBorderData(show: false),
-              gridData: const FlGridData(show: false),
-              barGroups: [
-                BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: approved, color: AdminColors.approved, width: 16)]),
-                BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: pending, color: AdminColors.pending, width: 16)]),
-                BarChartGroupData(x: 2, barRods: [BarChartRodData(toY: rejected, color: AdminColors.rejected, width: 16)]),
-              ],
-            ),
+        error: (_, __) => const Center(
+          child: Text('Chart error'),
+        ),
+
+        data: (stats) {
+          final approved =
+          (stats['approved'] ?? 0).toDouble();
+
+          final pending =
+          (stats['pending'] ?? 0).toDouble();
+
+          final rejected =
+          (stats['rejected'] ?? 0).toDouble();
+
+          final maxValue = [
+            approved,
+            pending,
+            rejected,
+            5.0
+          ].reduce((a, b) => a > b ? a : b);
+
+          return Column(
+            children: [
+              Expanded(
+                child: BarChart(
+                  BarChartData(
+                    maxY: maxValue + 2,
+
+                    borderData:
+                    FlBorderData(show: false),
+
+                    gridData: FlGridData(
+                      show: true,
+                      drawVerticalLine: false,
+                    ),
+
+                    titlesData: FlTitlesData(
+                      topTitles:
+                      const AxisTitles(),
+                      rightTitles:
+                      const AxisTitles(),
+
+                      leftTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 28,
+                        ),
+                      ),
+
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          getTitlesWidget:
+                              (value, meta) {
+                            switch (value.toInt()) {
+                              case 0:
+                                return const Padding(
+                                  padding:
+                                  EdgeInsets.only(
+                                      top: 8),
+                                  child:
+                                  Text('Approved'),
+                                );
+
+                              case 1:
+                                return const Padding(
+                                  padding:
+                                  EdgeInsets.only(
+                                      top: 8),
+                                  child:
+                                  Text('Pending'),
+                                );
+
+                              case 2:
+                                return const Padding(
+                                  padding:
+                                  EdgeInsets.only(
+                                      top: 8),
+                                  child:
+                                  Text('Rejected'),
+                                );
+                            }
+
+                            return const SizedBox();
+                          },
+                        ),
+                      ),
+                    ),
+
+                    barGroups: [
+                      BarChartGroupData(
+                        x: 0,
+                        barRods: [
+                          BarChartRodData(
+                            toY: approved,
+                            color:
+                            AdminColors.approved,
+                            width: 30,
+                            borderRadius:
+                            BorderRadius.circular(
+                                8),
+                          ),
+                        ],
+                      ),
+
+                      BarChartGroupData(
+                        x: 1,
+                        barRods: [
+                          BarChartRodData(
+                            toY: pending,
+                            color:
+                            AdminColors.pending,
+                            width: 30,
+                            borderRadius:
+                            BorderRadius.circular(
+                                8),
+                          ),
+                        ],
+                      ),
+
+                      BarChartGroupData(
+                        x: 2,
+                        barRods: [
+                          BarChartRodData(
+                            toY: rejected,
+                            color:
+                            AdminColors.rejected,
+                            width: 30,
+                            borderRadius:
+                            BorderRadius.circular(
+                                8),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              Row(
+                mainAxisAlignment:
+                MainAxisAlignment.spaceEvenly,
+                children: [
+                  _legend(
+                    AdminColors.approved,
+                    'Approved',
+                  ),
+                  _legend(
+                    AdminColors.pending,
+                    'Pending',
+                  ),
+                  _legend(
+                    AdminColors.rejected,
+                    'Rejected',
+                  ),
+                ],
+              ),
+            ],
           );
         },
       ),
+    );
+  }
+  Widget _legend(
+      Color color,
+      String label,
+      ) {
+    return Row(
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius:
+            BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(label),
+      ],
     );
   }
 
